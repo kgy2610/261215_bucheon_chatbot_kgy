@@ -38,6 +38,10 @@ Groq 무료 한도가 소진되면 Gemini API로 자동 전환됩니다.
    나 : 2번 책 자세히 알려줘
    ```
 
+5. 실행 화면
+<img width="1186" height="634" alt="image" src="https://github.com/user-attachments/assets/c0ad41a6-d963-45ca-9ff8-9733e3d24b15" />
+
+
 ## 구조
 
 - `app.py` : 챗봇 전체 코드. 시작 화면 출력, 카카오 책 검색, AI 호출(Groq, 실패 시 Gemini), 대화 기록을 담당합니다.
