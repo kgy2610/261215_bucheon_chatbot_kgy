@@ -1,0 +1,5 @@
+groq==1.7.0
+httpx==0.29.0
+pyfiglet==1.0.4
+python-dotenv==1.2.4
+termcolor==3.4.0
