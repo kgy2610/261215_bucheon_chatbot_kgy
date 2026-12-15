@@ -1,4 +1,5 @@
-from groq import Groq
+from groq import Groq, RateLimitError
+from openai import OpenAI
 import os
 import httpx
 from dotenv import load_dotenv
@@ -13,6 +14,14 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 KAKAO_KEY = os.getenv("KAKAO_REST_API_KEY")
 MODEL = "openai/gpt-oss-120b"
 
+# 2-1. Groq 한도가 끝나면 쓸 Gemini (OpenAI 라이브러리로 연결)
+gemini = OpenAI(
+    api_key=os.getenv("GEMINI_API_KEY"),
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+)
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+use_gemini = False  # Groq 한도가 끝나면 True로 바뀜
+
 # 3. 시작 화면
 BOT_NAME = "다 읽어줄지니"
 GREETING = "램프를 문질렀군요! 읽고 싶은 책을 소원으로 말해보세요. (종료: exit)"
@@ -26,6 +35,20 @@ LAMP = r"""
        '-.________.-'
           /______\
 """
+
+
+# 3-1. AI 호출: Groq 먼저, 한도 초과면 Gemini로 교체
+def ask_ai(messages, temperature):
+    global use_gemini
+    if not use_gemini:
+        try:
+            res = client.chat.completions.create(model=MODEL, messages=messages, temperature=temperature)
+            return res.choices[0].message.content
+        except RateLimitError:
+            print(colored("(Groq 한도 소진 → Gemini로 교체합니다)", "yellow"))
+            use_gemini = True
+    res = gemini.chat.completions.create(model=GEMINI_MODEL, messages=messages, temperature=temperature)
+    return res.choices[0].message.content
 
 
 # 4. 카카오 책 검색
@@ -47,16 +70,15 @@ def search_books(keyword):
 
 # 5. 사용자 말에서 책 검색어 뽑기
 def make_keyword(q):
-    res = client.chat.completions.create(
-        model=MODEL,
-        messages=[
+    keyword = ask_ai(
+        [
             {"role": "system", "content": "사용자 말에서 책 검색에 쓸 검색어(책 제목, 작가 이름, 또는 주제 단어 1~2개)만 출력해. "
                                           "새로 책을 찾을 필요가 없는 말(인사, 이미 추천한 책에 대한 질문 등)이면 '없음'만 출력해."},
             {"role": "user", "content": q},
         ],
         temperature=0,  # 검색어는 일관되게
     )
-    return res.choices[0].message.content.strip()
+    return keyword.strip()
 
 
 # 6. 대화 기록 쌓기 + AI 성격|규칙 지정
@@ -87,13 +109,11 @@ while True:
 
     # 7-2. 내 질문을 기록에 추가
     messages.append({"role": "user", "content": q})
-    res = client.chat.completions.create(
-        model=MODEL,
-        messages=messages,
+    answer = ask_ai(
+        messages,
         temperature=0.7,    # 높을수록 다양한 답
                             # 낮을수록 일관된 답
     )
 
-    answer = res.choices[0].message.content
     print(f"지니 : {colored(answer, 'magenta')}")
     messages.append({"role": "assistant", "content": answer})  # 기록에는 색 없는 원래 답을 저장
