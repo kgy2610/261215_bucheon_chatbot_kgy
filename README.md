@@ -38,10 +38,6 @@ Groq 무료 한도가 소진되면 Gemini API로 자동 전환됩니다.
    나 : 2번 책 자세히 알려줘
    ```
 
-5. 실행 화면
-<img width="1186" height="634" alt="image" src="https://github.com/user-attachments/assets/c0ad41a6-d963-45ca-9ff8-9733e3d24b15" />
-
-
 ## 구조
 
 - `app.py` : 챗봇 전체 코드. 시작 화면 출력, 카카오 책 검색, AI 호출(Groq, 실패 시 Gemini), 대화 기록을 담당합니다.
@@ -77,6 +73,9 @@ flowchart TD
 
 그래서 추천은 카카오에 실제 등록된 책 목록을 바탕으로 이루어집니다.
 다만 "목록 안에서만 추천"은 시스템 프롬프트 규칙으로 지키게 한 것이라, 코드가 책 정보를 직접 채우는 방식보다는 완벽하지 않습니다.
+
+## 실행 화면
+<img width="1186" height="634" alt="image" src="https://github.com/user-attachments/assets/c0ad41a6-d963-45ca-9ff8-9733e3d24b15" />
 
 ## 참고
 
